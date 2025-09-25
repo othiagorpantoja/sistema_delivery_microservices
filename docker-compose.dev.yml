@@ -1,0 +1,109 @@
+version: '3.8'
+
+services:
+  eureka-server:
+    build: ./eureka-server
+    container_name: eureka-server-dev
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+    networks:
+      - delivery-network
+    volumes:
+      - ./eureka-server/src/main/resources:/app/config
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway-dev
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      - eureka-server
+    networks:
+      - delivery-network
+    volumes:
+      - ./api-gateway/src/main/resources:/app/config
+
+  user-service:
+    build: ./user-service
+    container_name: user-service-dev
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      - eureka-server
+    networks:
+      - delivery-network
+    volumes:
+      - ./user-service/src/main/resources:/app/config
+
+  order-service:
+    build: ./order-service
+    container_name: order-service-dev
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      - eureka-server
+      - user-service
+    networks:
+      - delivery-network
+    volumes:
+      - ./order-service/src/main/resources:/app/config
+
+  payment-service:
+    build: ./payment-service
+    container_name: payment-service-dev
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      - eureka-server
+    networks:
+      - delivery-network
+    volumes:
+      - ./payment-service/src/main/resources:/app/config
+
+  delivery-service:
+    build: ./delivery-service
+    container_name: delivery-service-dev
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      - eureka-server
+    networks:
+      - delivery-network
+    volumes:
+      - ./delivery-service/src/main/resources:/app/config
+
+  notification-service:
+    build: ./notification-service
+    container_name: notification-service-dev
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      - eureka-server
+    networks:
+      - delivery-network
+    volumes:
+      - ./notification-service/src/main/resources:/app/config
+
+networks:
+  delivery-network:
+    driver: bridge
